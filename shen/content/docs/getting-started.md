@@ -31,21 +31,31 @@ Linux builds are produced as an **AppImage** and are currently experimental. Dow
 
 For Debian or Ubuntu, download `shen_<version>_amd64.deb` and install it with `sudo apt install ./shen_<version>_amd64.deb`. Using `apt` (rather than `dpkg -i`) lets it resolve runtime dependencies automatically.
 
+## Find a host
+
+**Local** lists your saved computers. Mark a computer with a star to include it in **Favorites**. Removing the star keeps the saved computer.
+
+Connect to the same local network as Leviathan. Open **Neighbor** on desktop or **Neighbors** on supported Android builds. On Android, grant Local Network access if requested. Use the refresh button to send another query. Leaving the section stops the search.
+
+- Check the name, address, and port, then choose **Add**. A computer can appear once per network interface. An address and port already in your list cannot be added twice. A link-local address alone cannot be saved.
+- If a paired computer moved, choose **Update address** when offered. Shen checks the saved certificate against the new endpoint before saving. If the identity differs or the computer cannot be reached, the old address stays in place.
+- If the section is unavailable or the network blocks discovery, enter the IP address or hostname and gRPC port manually. The default port is `21218`. See [Leviathan networking](https://leviathan.theaethersea.com/docs/networking#service-discovery) for troubleshooting.
+
 ## Pairing
 
 Pairing is a one-time step that establishes a trusted relationship between Shen and a Leviathan server. It is **username/password-based**, not PIN-based: the server operator sets long-lived credentials on Leviathan (`leviathan set-credentials`) and shares them with you out-of-band.
 
-1. Launch Shen.
-2. Click **Add Host** and enter the Leviathan server's IP address or hostname.
+1. Add the host using either method above and select it.
+2. Confirm the address and port with the operator over a trusted channel. A discovery announcement does not prove who sent it. If Shen reports an identity change, stop and check the TLS certificate fingerprint with the operator before proceeding.
 3. Enter the username and password the operator gave you.
-4. Shen submits the credentials together with its WebRTC DTLS fingerprint; Leviathan verifies and records the fingerprint in its trust store. From this point on, the password is not needed — subsequent connections authenticate automatically via the pinned DTLS fingerprint.
-5. Select the paired host from the home view and click **Connect**.
+4. Shen verifies the host using its TLS certificate and saves the fingerprint. Leviathan remembers the client identity so you can reconnect without entering the password again.
+5. Select the paired host on the home screen to start streaming.
 
-To remove a pairing, use the server card's menu and choose **Remove**. This deletes the local server entry and, if the server is reachable, calls `ManagementService.Unpair` so the host forgets your DTLS fingerprint too.
+On desktop, **Remove** deletes the saved entry locally. To revoke access, remove the client from the paired devices on the Leviathan host.
 
 ## Credentials Storage
 
-Shen stores per-server pairing material in the **OS keyring** (Credential Manager on Windows, Keychain on macOS, Secret Service on Linux) — not in any plaintext config file. The keyring is accessed through the Rust `keyring` crate.
+On desktop, Shen keeps the device certificate and private key in the **OS keyring** (Credential Manager on Windows, Keychain on macOS, Secret Service on Linux). The saved host list in `servers.json` includes each paired host's public certificate fingerprint.
 
 ## First Connection Checklist
 
