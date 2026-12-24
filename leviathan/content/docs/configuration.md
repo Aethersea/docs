@@ -19,6 +19,10 @@ Leviathan is configured via a single TOML file. On first run, a default file is 
 [server]
 name = "My PC"                    # Display name advertised to clients
 
+[discovery]
+enabled = true
+interval_secs = 30
+
 [network]
 mode = "lan"                      # "lan" or "manual"
 bind_address = "0.0.0.0"          # Interface to bind WebRTC media to
@@ -80,6 +84,14 @@ traces = true                     # Export session start-up spans
 |-----|---------|-------------|
 | `name` | hostname | Friendly server name returned to clients via `GetServerInfo` |
 
+### `[discovery]`
+
+Leviathan announces each eligible network interface by default, including some virtual and VPN adapters. Anyone on the same link can see the computer and interface names, MAC and IP addresses, gRPC port, platform, version, uptime, a random ID for this run, and the TLS certificate fingerprint.
+
+Set `enabled = false` in the host's local `config.toml` to stop announcements and replies without restarting. You can still add the host by address. Remote configuration requests cannot change these settings. The announcement interval (`interval_secs`) defaults to 30 seconds and accepts values from 5 to 300.
+
+Discovery reserves UDP 21218. If an existing manual configuration uses that port for WebRTC, streaming continues but discovery stays off. Choose another WebRTC port to enable discovery. See [Service discovery](/docs/networking#service-discovery) for a test command.
+
 ### `[network]`
 
 | Key | Default | Description |
@@ -95,7 +107,7 @@ These keys are only meaningful when `network.mode = "manual"`.
 |-----|---------|-------------|
 | `external_ip` | `""` | Public IP advertised as a host candidate via WebRTC `NAT1To1IPs`. Required when port-forwarding. |
 | `grpc_port` | `21218` | TCP port the gRPC signaling server listens on. Also used in `lan` mode. |
-| `webrtc_port` | `0` | Fixed UDP port for the shared WebRTC ICE UDP mux. `0` means dynamic ephemeral ports per session. |
+| `webrtc_port` | `0` | Fixed UDP port for the shared WebRTC ICE UDP mux. `0` means dynamic ephemeral ports per session. UDP `21218` is reserved for discovery. |
 
 > **Note:** Leviathan does not run a STUN/TURN client. ICE candidate gathering is the client's responsibility — the server runs in **ICE-Lite** mode and only responds to connectivity checks.
 

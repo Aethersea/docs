@@ -97,6 +97,7 @@ The CLI is built with [cobra](https://github.com/spf13/cobra). The root command 
 
 ```
 leviathan [--grpc-port <port>]                 Run the streaming server (default port 21218)
+leviathan discover [--timeout 3s] [--json]    List LNDP neighbors on the local link
 leviathan set-credentials --username <u>       Set the server pairing credentials
                          --password <p>
 leviathan service install [--grpc-port <port>] Register the system service
@@ -105,3 +106,9 @@ leviathan service uninstall                    Remove the system service
 ```
 
 The `--grpc-port` flag is a persistent flag on the root command, so it can be passed to `service install` to bake a custom port into the registered service.
+
+## LAN discovery
+
+`internal/lndp` handles queries, announcements, and withdrawals on UDP 21218. Validate the eight-byte header and the 1,200-byte packet limit before decoding `proto/discovery.proto`. Each announcement describes one interface. Send IPv4 broadcasts and IPv6 queries to the appropriate interfaces, with an explicit zone for `ff02::1`. Rate-limit responses and restrict unicast replies to on-link sources.
+
+Keep [discovery configuration](https://leviathan.theaethersea.com/docs/configuration#discovery) local to the host. Announcements are unauthenticated and must never update pairing or authorization records.

@@ -85,6 +85,12 @@ shen/
 
 ## Architecture Notes
 
+### Local neighbor discovery
+
+The desktop client runs LNDP only while the home view shows Neighbors. The Rust module in `native/src/leviathan/lndp/` tracks interfaces, sends a query on entry and every 30 seconds, and expires stale rows. Refresh sends an immediate query. Distinguish an empty result from a search that failed to start.
+
+Keep the mobile copies of the wire format, table, interface selection, and browser in sync. An announcement may suggest another interface or address. Only a live TLS check against the existing pin can authorize a user-requested address update. Preserve the saved record on timeout or mismatch, and use the normal pairing flow for new hosts.
+
 ### Native addon in preload
 
 The Rust `.node` addon is loaded in the **preload** script (not the main process). This gives the renderer direct `SharedArrayBuffer` access for video frame data, avoiding IPC serialization overhead between processes.

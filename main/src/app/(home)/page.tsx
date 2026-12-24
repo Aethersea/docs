@@ -14,7 +14,7 @@ const projects = [
     name: 'Shen',
     label: 'Client',
     description:
-      'A cross-platform client with hardware-accelerated decoding, precise input, and multi-session support.',
+      'Find nearby Leviathan hosts on desktop, then stream with hardware decoding, precise input, and multi-session support.',
     href: 'https://shen.theaethersea.com',
     icon: MonitorSmartphone,
   },

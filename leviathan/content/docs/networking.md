@@ -10,6 +10,7 @@ Leviathan exposes a single TCP signaling port and uses WebRTC over UDP for media
 | Port | Protocol | Purpose |
 |------|----------|---------|
 | `21218` | TCP (TLS) | gRPC signaling: pairing, session setup, management RPCs |
+| `21218` | UDP | LNDP discovery on the local link |
 | Ephemeral UDP (`49152–65535`) | UDP (DTLS-SRTP) | WebRTC media (video, audio) and DataChannels (control, telemetry, clipboard, file transfer) |
 
 The gRPC port is configurable via `network.manual.grpc_port` or the `--grpc-port` CLI flag (default `21218`).
@@ -67,6 +68,10 @@ For connections from outside the LAN, choose one of:
 
 ## Service Discovery
 
-Leviathan does **not** broadcast itself via mDNS / Bonjour / Zeroconf. Clients must be told the server address (hostname or IP) explicitly.
+Leviathan uses LNDP for local discovery. IPv4 uses broadcast and IPv6 uses link-local multicast. Discovery always uses UDP 21218, even when you change the TCP signaling port. Keep this UDP port on the LAN. You do not need a router port forward for discovery.
+
+From a second machine on the same network, run `leviathan discover --timeout 3s`. Add `--json` for machine-readable output. A host with both Wi-Fi and Ethernet may appear twice.
+
+If the list stays empty, check [the host's discovery settings](/docs/configuration#discovery), the local firewall, Wi-Fi client isolation, and any VPN. You can always enter the host address and gRPC port in Shen. Confirm the address and port with the host operator before pairing.
 
 > Note: `pion/mdns` shows up as an indirect dependency in `go.mod` because pion/ice supports `.local` mDNS host candidates inside its ICE stack — Leviathan itself does not advertise any mDNS service records.
